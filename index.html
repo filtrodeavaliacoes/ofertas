@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Filtro de Avaliações — Ofertas Verificadas</title>
+  <meta name="description" content="Produtos analisados com base em avaliações reais de compradores. Links diretos para Mercado Livre e Shopee." />
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef1f6;
+      --text: #111827;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --orange: #ff6a00;
+      --orange-hover: #e05c00;
+      --green: #16a34a;
+      --amber: #d97706;
+      --ml: #ffe600;
+      --ml-text: #111827;
+      --shopee: #ee4d2d;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f1117;
+      --surface: #181b23;
+      --surface-2: #222632;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a2f3d;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 0 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--orange);
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .search-input {
+      flex: 1 1 240px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.14);
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: #fff;
+    }
+
+    .social-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .social-link {
+      text-decoration: none;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    .social-link:hover { border-color: var(--orange); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover { transform: translateY(-2px); border-color: var(--orange); }
+    .card.highlight {
+      border: 2px solid var(--orange);
+      box-shadow: 0 0 0 4px rgba(255, 106, 0, 0.18);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-id {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fff;
+      background: var(--orange);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-plat {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .badge-ml { background: var(--ml); color: var(--ml-text); }
+    .badge-shopee { background: var(--shopee); color: #fff; }
+
+    .product-title {
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .rating { font-weight: 700; color: var(--orange); }
+    .reviews-count { color: var(--muted); font-size: 0.82rem; font-weight: 500; }
+    .price { font-size: 1.1rem; font-weight: 800; }
+
+    .pros-cons {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .pro { color: var(--green); }
+    .con { color: var(--amber); }
+
+    .actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 6px;
+    }
+
+    .btn-buy {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--orange);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 11px 14px;
+      border-radius: 11px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-buy:hover { background: var(--orange-hover); }
+
+    .btn-short {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 5px;
+    }
+
+    .btn-short:hover { color: var(--orange); }
+
+    .state-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .state-box code {
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.84rem;
+    }
+
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-title">FILTRO DE AVALIAÇÕES</div>
+        <div class="brand-sub">Ofertas reais analisadas por nota, elogios e reclamações</div>
+      </div>
+      <button id="themeBtn" class="theme-btn" type="button">Tema</button>
+    </header>
+
+    <div class="social-bar" id="socialBar"></div>
+
+    <div class="controls">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Buscar por nome, categoria ou #01..."
+        autocomplete="off"
+      />
+      <div class="filters">
+        <button class="chip active" data-plat="ALL" type="button">Todos</button>
+        <button class="chip" data-plat="ML" type="button">Mercado Livre</button>
+        <button class="chip" data-plat="SHOPEE" type="button">Shopee</button>
+      </div>
+    </div>
+
+    <main id="content">
+      <div class="state-box">Carregando ofertas analisadas...</div>
+    </main>
+
+    <footer>
+      Links de afiliado: podemos receber uma pequena comissão em compras qualificadas, sem custo extra para você.<br />
+      Preços e disponibilidade podem mudar a qualquer momento no Mercado Livre e na Shopee.
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================
+    // CONFIGURAÇÃO ÚNICA (edite apenas estas 4 linhas!)
+    // No Google Sheets: Arquivo -> Compartilhar -> Publicar na web
+    // Escolha a aba "Produtos_Shorts" e o formato "CSV", e cole aqui:
+    // =========================================================
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjU36jLbN3ByTUk3YUlBA86cpEz3EjYXW8jrauWMOuhNAITm4GVwfWBLCyfTZrsRMIMOMaWV4xqdko/pub?gid=0&single=true&output=csv";
+
+    const SOCIAL_LINKS = [
+      { label: "YouTube @filtrodeavaliacoes", url: "https://www.youtube.com/@filtrodeavaliacoes" },
+      { label: "Telegram Ofertas", url: "https://t.me/filtrodeavaliacoes" },
+      // { label: "Canal do WhatsApp", url: "https://whatsapp.com/channel/SEU_LINK" },
+    ];
+
+    // Tema claro / escuro com persistência local
+    const root = document.documentElement;
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(mode) {
+      root.setAttribute("data-theme", mode);
+      themeBtn.textContent = mode === "dark" ? "Claro" : "Escuro";
+      try { localStorage.setItem("filtro_theme", mode); } catch (_) {}
+    }
+    const savedTheme = (() => { try { return localStorage.getItem("filtro_theme"); } catch (_) { return null; } })();
+    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+    themeBtn.addEventListener("click", () => applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+
+    // Links sociais
+    const socialBar = document.getElementById("socialBar");
+    SOCIAL_LINKS.forEach(item => {
+      if (!item.url || item.url.includes("SEU_LINK")) return;
+      const a = document.createElement("a");
+      a.className = "social-link";
+      a.href = item.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = item.label;
+      socialBar.appendChild(a);
+    });
+
+    // Parser CSV robusto (suporta aspas, vírgulas e quebras de linha dentro de células)
+    function parseCSV(text) {
+      const clean = text.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(cell);
+            cell = "";
+          } else if (ch === "\n") {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = "";
+          } else if (ch !== "\r") {
+            cell += ch;
+          }
+        }
+      }
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+      return rows.slice(1).map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = (r[idx] || "").trim(); });
+        return obj;
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function safeUrl(url) {
+      const u = String(url || "").trim();
+      return /^https?:\/\//i.test(u) ? u : "";
+    }
+
+    function formatPrice(val) {
+      const s = String(val || "").replace(/^R\$\s*/i, "").trim();
+      return s ? `~ R$ ${s}` : "";
+    }
+
+    function firstItems(text, limit = 2) {
+      return String(text || "")
+        .split(";")
+        .map(x => x.trim())
+        .filter(Boolean)
+        .slice(0, limit)
+        .join(" · ");
+    }
+
+    const contentEl = document.getElementById("content");
+    const searchInput = document.getElementById("searchInput");
+    const filterButtons = Array.from(document.querySelectorAll(".chip"));
+    let allProducts = [];
+    let activePlat = "ALL";
+    const highlightId = (new URLSearchParams(window.location.search).get("id") || "").replace(/[^0-9]/g, "").padStart(2, "0");
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = allProducts.filter(p => {
+        const platNorm = (p.plataforma || "").toUpperCase();
+        if (activePlat === "ML" && !platNorm.includes("ML") && !platNorm.includes("MERCADO")) return false;
+        if (activePlat === "SHOPEE" && !platNorm.includes("SHOPEE")) return false;
+        if (!q) return true;
+        const hay = `${p.id_produto} ${p.produto} ${p.categoria} ${p.elogios_reais} ${p.reclamacoes_reais}`.toLowerCase();
+        return hay.includes(q.replace(/^#/, ""));
+      });
+
+      if (!filtered.length) {
+        contentEl.innerHTML = `<div class="state-box">Nenhum produto encontrado para essa busca.</div>`;
+        return;
+      }
+
+      const html = filtered.map(p => {
+        const idClean = String(p.id_produto || "").replace(/^#/, "").padStart(2, "0");
+        const isML = (p.plataforma || "").toUpperCase().includes("ML") || (p.plataforma || "").toUpperCase().includes("MERCADO");
+        const platLabel = isML ? "Mercado Livre" : "Shopee";
+        const platClass = isML ? "badge-ml" : "badge-shopee";
+        const isHighlight = highlightId && highlightId !== "00" && idClean === highlightId;
+        const elogios = firstItems(p.elogios_reais, 2);
+        const reclam = firstItems(p.reclamacoes_reais, 1);
+        const shortUrl = safeUrl(p.url_short);
+        const affUrl = safeUrl(p.link_afiliado);
+
+        return `
+          <article class="card ${isHighlight ? "highlight" : ""}" id="prod-${escapeHTML(idClean)}">
+            <div class="card-top">
+              <span class="badge-id">#${escapeHTML(idClean)}</span>
+              <span class="badge-plat ${platClass}">${escapeHTML(platLabel)}</span>
+            </div>
+            <h2 class="product-title">${escapeHTML(p.produto)}</h2>
+            <div class="meta-row">
+              <div>
+                ${p.nota_media ? `<span class="rating">${escapeHTML(p.nota_media)} / 5</span>` : ""}
+                ${p.qtd_avaliacoes ? `<span class="reviews-count">(${escapeHTML(p.qtd_avaliacoes)} aval.)</span>` : ""}
+              </div>
+              <div class="price">${escapeHTML(formatPrice(p.preco_ref))}</div>
+            </div>
+            ${(elogios || reclam) ? `
+              <div class="pros-cons">
+                ${elogios ? `<div class="pro">+ ${escapeHTML(elogios)}</div>` : ""}
+                ${reclam ? `<div class="con">! ${escapeHTML(reclam)}</div>` : ""}
+              </div>
+            ` : ""}
+            <div class="actions">
+              <a class="btn-buy" href="${escapeHTML(affUrl)}" target="_blank" rel="noopener noreferrer sponsored">
+                Ver oferta ${isML ? "no Mercado Livre" : "na Shopee"} →
+              </a>
+              ${shortUrl ? `<a class="btn-short" href="${escapeHTML(shortUrl)}" target="_blank" rel="noopener noreferrer">Assistir ao Short de análise</a>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      contentEl.innerHTML = `<div class="grid">${html}</div>`;
+
+      if (highlightId && highlightId !== "00") {
+        const target = document.getElementById(`prod-${highlightId}`);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    searchInput.addEventListener("input", render);
+    filterButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePlat = btn.dataset.plat;
+        render();
+      });
+    });
+
+    async function loadSheet() {
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.includes("COLE_AQUI")) {
+        contentEl.innerHTML = `
+          <div class="state-box">
+            <strong>Falta apenas conectar sua planilha:</strong><br /><br />
+            1. No Google Sheets, clique em <em>Arquivo → Compartilhar → Publicar na web</em>.<br />
+            2. Selecione a aba <code>Produtos_Shorts</code> e formato <code>CSV</code>.<br />
+            3. Cole a URL gerada na variável <code>SHEET_CSV_URL</code> dentro do <code>index.html</code>.
+          </div>`;
+        return;
+      }
+
+      try {
+        const sep = SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const resp = await fetch(`${SHEET_CSV_URL}${sep}_t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const csv = await resp.text();
+        const rows = parseCSV(csv);
+        allProducts = rows
+          .filter(r => r.produto && safeUrl(r.link_afiliado) && (r.status || "").toUpperCase() !== "ERRO")
+          .reverse(); // Mais recentes no topo
+
+        if (!allProducts.length) {
+          contentEl.innerHTML = `<div class="state-box">Nenhum produto publicado na planilha ainda. Assim que você publicar pelo painel Python, ele aparece aqui automaticamente!</div>`;
+          return;
+        }
+        render();
+      } catch (err) {
+        contentEl.innerHTML = `<div class="state-box">Não foi possível carregar a planilha agora (${escapeHTML(err.message)}). Verifique se a aba está publicada como CSV público.</div>`;
+      }
+    }
+
+    loadSheet();
+  </script>
+</body>
+</html>
